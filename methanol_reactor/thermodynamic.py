@@ -51,11 +51,7 @@ def coef_fugacidade(mol, mol_total, parametros, componentes):
     for componente1 in componentes:
         term1 = parametros["bi"][componente1] * (parametros["Z"] - 1) / parametros["b_mix"]
         term2 = np.log(parametros["Z"] - parametros["B"])
-        term3 = parametros["A"] / parametros["B"]
-        sum_term4 = 0
-        for componente2 in componentes:
-            sum_term4 += y[componente2]*np.sqrt(parametros["ai"][componente1]*parametros["ai"][componente2])
-        
+        term3 = parametros["A"] / parametros["B"]        
         term4 = (2* (parametros["ai"][componente1]**0.5))/(parametros["a_mix"]**0.5)
         term5 = np.log((parametros["Z"]+parametros["B"])/parametros["Z"])
         ln_phi_i = term1 - term2 - term3 * (term4 - (parametros["bi"][componente1]/parametros["b_mix"]))*term5
