@@ -17,7 +17,7 @@ def SRK(mol, mol_total, temperatura, pressão, componentes):
 
     for componente in componentes:
         alfa[componente]=(1+(0.480+(1.574*componentes[componente]["w"])-(0.176*componentes[componente]["w"]**2))*(1-((temperatura/componentes[componente]["Tc"])**0.5)))**2
-        aci[componente]=0.42748*(((R**2)*(componentes[componente]["Tc"]**2))/componentes[componente]["Pc"])
+        aci[componente]=0.42747*(((R**2)*(componentes[componente]["Tc"]**2))/componentes[componente]["Pc"])
         ai[componente]=alfa[componente]*aci[componente]
         bi[componente]=0.08664*R*componentes[componente]["Tc"]/componentes[componente]["Pc"]
     
@@ -56,7 +56,7 @@ def coef_fugacidade(mol, mol_total, parametros, componentes):
         for componente2 in componentes:
             sum_term4 += y[componente2]*np.sqrt(parametros["ai"][componente1]*parametros["ai"][componente2])
         
-        term4 = (2* sum_term4)/parametros["a_mix"]
+        term4 = (2* (parametros["ai"][componente1]**0.5))/(parametros["a_mix"]**0.5)
         term5 = np.log((parametros["Z"]+parametros["B"])/parametros["Z"])
         ln_phi_i = term1 - term2 - term3 * (term4 - (parametros["bi"][componente1]/parametros["b_mix"]))*term5
         phi[componente1] = np.exp(ln_phi_i)
