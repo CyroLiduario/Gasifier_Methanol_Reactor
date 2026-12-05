@@ -10,14 +10,14 @@ from kinetic_model import gasifier_odes
 # 1. CARREGAMENTO DOS MATERIAIS E CONSTANTES
 # ==========================================
 
-vazao_inicial_biomassa = 10000 # kg/h
+vazao_inicial_biomassa = 3.75 # kg/h
 
 with open('./gasifier/materials.json', 'r') as f:
     materiais = json.load(f)
 
 # Constantes Fundamentais
 Rg = 8.314 # J/(mol.K)
-P0 = 3.0 * 101325.0 # Pressão inicial: 3 atm (Pa)
+P0 = 1.0 * 101325.0 # Pressão inicial: 3 atm (Pa)
 T0 = 300.0 # Temperatura inicial da biomassa e gás (K)
 
 # Parâmetros Estruturais e Operacionais do Reator (Modelo Cyro Industrial)
