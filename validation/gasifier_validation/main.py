@@ -22,12 +22,12 @@ T0 = 300.0 # Temperatura inicial da biomassa e gás (K)
 
 # Parâmetros Estruturais e Operacionais do Reator (Modelo Cyro Industrial)
 reator_params = {
-    "L": 6.0,            # Comprimento do reator (m)
-    "D": 1.0,             # Diâmetro do reator (m)
+    "L": 0.55,            # Comprimento do reator (m)
+    "D": 0.25,             # Diâmetro do reator (m)
     "eps": 0.5,           # Porosidade do leito
     "phi": 2.0 / 3.0,     # Fator de forma
     "em": 0.9,            # Emissividade da biomassa
-    "d_p": 0.042544,      # Diâmetro equivalente da partícula (m)
+    "d_p": 0.010,      # Diâmetro equivalente da partícula (m)
     "rhochar0": 152.5,    # Densidade inicial do carvão vegetal (kg/m³)
     "sigma": 5.67051e-8,  # Constante de Boltzmann (W/m².K⁴)
     "T_w": 1050.0         # Temperatura da parede do reator (K)
@@ -40,8 +40,8 @@ area_secao = (math.pi * reator_params["D"]**2) / 4.0
 
 # --- Fase Sólida ---
 F_s = vazao_inicial_biomassa # Vazão mássica de biomassa (kg/h)
-YM = 0.0872 # Umidade inicial (8.72%)
-rhom_s0 = 119.0 # Densidade da biomassa (kg/m³)
+YM = 0.0728 # Umidade inicial (8.72%)
+rhom_s0 = 416.0 # Densidade da biomassa (kg/m³)
 
 U_s0 = (F_s / 3600.0) / (rhom_s0 * area_secao) # m/s
 rho_B0 = rhom_s0 * (1.0 - YM)
@@ -49,7 +49,7 @@ rho_char0 = 0.0 # Sem carvão no topo
 rho_M0 = rhom_s0 * YM
 
 # --- Fase Gasosa (Ar de Combustão) ---
-ER = 0.18 # Razão de equivalência
+ER = 0.21 # Razão de equivalência
 
 # A ordem do vetor é: [H2O, O2, CO, CO2, H2, CH4, N2, Tar]
 X_g0 = [0.0, 0.21, 0.0, 0.0, 0.0, 0.0, 0.79, 0.0]
@@ -57,7 +57,7 @@ X_g0 = [0.0, 0.21, 0.0, 0.0, 0.0, 0.0, 0.79, 0.0]
 rhom_g0_ar = 101325.0 / (287.058 * 300.0) # Densidade padrão do ar (kg/m³)
 
 # Cálculo EXATO da estequiometria do Bagaço
-C, H, O, N, S = 43.02, 5.85, 44.34, 0.56, 0.89
+C, H, O, N, S = 50.67, 6.18, 41, 2, 0.18
 w_bag = 1.0
 x_bag = (H * 12.0) / (C * 1.0)
 y_bag = (O * 12.0) / (C * 16.0)
