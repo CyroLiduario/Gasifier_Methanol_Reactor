@@ -4,7 +4,7 @@ from math import pi
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from kinetic_model import cinetica_reformer
+from legacy_codes.reformer_optimization.kinetic_model import cinetica_reformer
 from scipy.optimize import minimize
 
 # ==========================================

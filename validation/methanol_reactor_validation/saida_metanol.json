@@ -1,0 +1,41 @@
+{
+    "Parametros_Reator_Global": {
+        "Numero_de_Tubos": 1,
+        "Massa_Catalisador_Por_Tubo_kg": 0.4,
+        "Altura_Estimada_m": 0.12490666084746742,
+        "Diametro_Casco_Estimado_m": 0.13363062095621217
+    },
+    "Entrada_Reator_Metanol": {
+        "Temperatura_K": 503.0,
+        "Pressao_Pa": 5000000.0,
+        "Vazoes_Molares_mol_s": {
+            "CO": 0.00049534300306854,
+            "H2": 0.00182494790604199,
+            "CH3OH": 0.0,
+            "CH4": 0.0,
+            "H2O": 0.0,
+            "CO2": 0.000286777528092312,
+            "N2": 0.0,
+            "O2": 0.0
+        }
+    },
+    "Saida_Reator_Metanol": {
+        "Temperatura_K": 503.0,
+        "Pressao_Pa": 5000000.0,
+        "Vazoes_Molares_mol_s": {
+            "CO": 0.0001091656844030581,
+            "H2": 0.0009884752411518454,
+            "CH3OH": 0.0004075499944977297,
+            "CH4": 0.0,
+            "H2O": 2.1372675831683966e-05,
+            "CO2": 0.000265404852260628,
+            "N2": 0.0,
+            "O2": 0.0
+        },
+        "Performance_Global": {
+            "Conversao_CO_percent": 77.96159757444823,
+            "Conversao_CO2_percent": 7.452702439364164,
+            "Producao_Metanol_kg_h": 0.04700844656534614
+        }
+    }
+}

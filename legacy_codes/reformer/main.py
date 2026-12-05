@@ -16,7 +16,7 @@ from math import pi
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from kinetic_model import cinetica_reformer
+from legacy_codes.reformer.kinetic_model import cinetica_reformer
 
 # ==========================================
 # 1. LEITURA DOS DADOS DE SAÍDA DO GASEIFICADOR

@@ -1,12 +1,12 @@
 from math import exp, pi
-from thermodynamic import capacidade_calorífica, viscosidade
+from legacy_codes.reformer_isothermic.thermodynamic import capacidade_calorífica, viscosidade
 
 #TODO: CONFIRMAR A DENSIDADE DO CATALISADOR E POROSIDADE DO LEITO CATALÍTICO
 
 def cinetica_reformer(condicoes_iniciais, componentes, diametro_reator):
-    # Baseado nos estudos de Acquarola et al. (2021)
+    # Baseado nos estudos de Ramos et al. (2024) e García-Vargas et al. (2015)
     '''
-        Catalyst: Ni/Al2O3
+        Catalyst: Ni-Mg/β-SiC
         Dry Reforming: CH4 + CO2 ↔ 2 CO + 2 H2
         Steam Reforming: CH4 + H2O ↔ CO+ 3 H2
         Water-gas shift: CO + H2O ↔ CO2 + H2
@@ -27,52 +27,28 @@ def cinetica_reformer(condicoes_iniciais, componentes, diametro_reator):
     vazao_volumetrica = vazao_molar_total *8.314*temperatura/pressao #considerando gás ideal pela baixa pressão
 
     pressoes_parciais = {}
-    
+
     for componente in componentes:
-            fracao_molar = vazao_molar[componente] / vazao_molar_total
-            pressoes_parciais[componente] = fracao_molar * (pressao) # Pa
-        
-    Rg = 8.314 # J/(mol.K)
+        fracao_molar = vazao_molar[componente] / vazao_molar_total
+        pressoes_parciais[componente] = fracao_molar * (pressao / 1000) # kPa
+    
+    #Rg = 8.314 # J/(mol.K)
+    Rg = 0.008314 # kJ/mol.K
 
-
-    # ADSORÇÃO
-    K_H2 = 6.12e-14*exp(82900/(Rg*temperatura)) # Pq^-1
-    K_CO = 8.23e-10*exp(70650/(Rg*temperatura)) # Pa^-1
-    K_CH4 = 6.65e-9*exp(38280/(Rg*temperatura)) # Pa^-1
-    K_H2O = 1.77e5*exp(-88680/(Rg*temperatura)) # dimentionless
-    K_CO2_DRM = 2.61e-7*exp(37640/(Rg*temperatura)) # Pa^-1
-    K_CH4_DRM = 2.61e-7*exp(40680/(Rg*temperatura)) # Pa^-1
-
-    # CINÉTICA, EQUILÍBRIO E TAXA DE REAÇÃO
     # Dry Reforming: CH4 + CO2 ↔ 2 CO + 2 H2
-    k_dr = 1.29e3*exp(-102065/(Rg*temperatura)) # kmol/kg*s 
-    K_dr = 6.780e24*exp(-259660/(Rg*temperatura)) # Pa²
-    r_dr = 1e3*((k_dr*K_CO2_DRM*K_CH4_DRM*pressoes_parciais["CH4"]*pressoes_parciais["CO2"])/(
-        (1+K_CO2_DRM*pressoes_parciais["CO2"]+K_CH4_DRM*pressoes_parciais["CH4"])**2))*(
-            1-(((pressoes_parciais["CO"]*pressoes_parciais["H2"])**2)/(K_dr*pressoes_parciais["CH4"]*pressoes_parciais["CO2"]))
-        ) # mol/kg*s 
+    k_dr = 70.99*exp(-77.820/(Rg*temperatura)) 
+    K_dr = 6.780e18*exp(-31230/temperatura)
+    r_dr = k_dr*pressoes_parciais["CH4"]*(1-(((pressoes_parciais["CO"]**2)*(pressoes_parciais["H2"]**2))/(pressoes_parciais["CH4"]*pressoes_parciais["CO2"]*K_dr)))
 
     # Steam Reforming: CH4 + H2O ↔ CO+ 3 H2
-    k_sr = 5.79e13*exp(-217010/(Rg*temperatura)) # (kmol*(Pa^-0.5))/(kg*s)
-    K_sr = 8.055e22*exp(-225360/(Rg*temperatura)) # Pa²
-    r_sr = 1e3*(k_sr/(pressoes_parciais["H2"]**2.5))*(
-        ((pressoes_parciais["CH4"]*pressoes_parciais["H2O"])-(((pressoes_parciais["H2"]**3)*pressoes_parciais["CO"])/K_sr))/(
-            (1+K_CO*pressoes_parciais["CO"]+
-            K_H2*pressoes_parciais["H2"]+
-            K_CH4*pressoes_parciais["CH4"]+
-            ((K_H2O*pressoes_parciais["H2O"])/pressoes_parciais["H2"]))**2
-        )
-    )
+    k_sr = 85.77*exp(-74.720/(Rg*temperatura)) 
+    K_sr = 1.198e17*exp(-26830/temperatura)
+    r_sr = k_sr*pressoes_parciais["CH4"]*(1-((pressoes_parciais["CO"]*(pressoes_parciais["H2"]**3))/(pressoes_parciais["CH4"]*pressoes_parciais["H2O"]*K_sr)))
 
     # Water-gas shift: CO + H2O ↔ CO2 + H2
-    k_wgs = 9.33e-3*exp(-68200/(Rg*temperatura)) # kmol/(kg*Pa*s)
-    K_wgs = 2.24e-2*exp(34590/(Rg*temperatura)) # dimensionless
-    r_wgs = 1e3*(k_wgs/pressoes_parciais["H2"])*(((pressoes_parciais["CO"]*pressoes_parciais["H2O"])-(
-        (pressoes_parciais["H2"]*pressoes_parciais["CO2"])/K_wgs))/(
-            (1+K_CO*pressoes_parciais["CO"]
-                +K_H2*pressoes_parciais["H2"]
-                +K_CH4*pressoes_parciais["CH4"]
-                +(K_H2O*pressoes_parciais["H2O"]/pressoes_parciais["H2"]))**2))
+    k_wgs = 149.92*exp(-54.260/(Rg*temperatura)) 
+    K_wgs = 10**((2078/temperatura)-2.029)
+    r_wgs = k_wgs*(((pressoes_parciais["CO"]*pressoes_parciais["H2O"])/pressoes_parciais["H2"])-(pressoes_parciais["CO2"]/K_wgs))
     
     # 5. Balanço Estequiométrico das Espécies (mol / kg_cat . s)
     taxa_de_geracao = {}
@@ -82,23 +58,16 @@ def cinetica_reformer(condicoes_iniciais, componentes, diametro_reator):
     taxa_de_geracao["H2"] = (2*r_dr)+(3*r_sr)+(r_wgs)
     taxa_de_geracao["CH4"] = (-r_dr)+(-r_sr)+(0)
     taxa_de_geracao["N2"] = 0
-    taxa_de_geracao["O2"] = 0
 
-    # taxa_de_geracao["P"] = perda_de_carga(componentes, vazao_massica, vazao_massica_total, temperatura, vazao_volumetrica, diametro_reator)
-    taxa_de_geracao["P"] = 0
+    taxa_de_geracao["P"] = perda_de_carga(componentes, vazao_massica, vazao_massica_total, temperatura, vazao_volumetrica, diametro_reator)
+    # taxa_de_geracao["P"] = 0
 
     dTdW, dQdW = balanco_energia(componentes, temperatura, vazao_molar, r_dr, r_sr, r_wgs)
     
     taxa_de_geracao["T"] = dTdW
     taxa_de_geracao["Q"] = dQdW
-
-    taxas_reacao = {
-    "DRM": r_dr,
-    "SRM": r_sr,
-    "WGS": r_wgs
-    }
-
-    return taxa_de_geracao, taxas_reacao
+    
+    return taxa_de_geracao
 
 def balanco_energia(componentes, temperatura, vazao_molar, r_dr, r_sr, r_wgs):
     dH_dr = 247000 #J/mol
@@ -124,7 +93,7 @@ def balanco_energia(componentes, temperatura, vazao_molar, r_dr, r_sr, r_wgs):
     sum_FiCpi = sum(vazao_molar[k] * cp[k] for k in vazao_molar if k not in ("T", "P", "Q"))
 
     sum_dH = (r_dr*(-dH_dr))+(r_sr*(-dH_sr))+(r_wgs*(-dH_wgs))
-    # Q = 0 # modelando um processo adiabático - sem troca térmica
+    #Q = 0 # modelando um processo adiabático - sem troca térmica
     Q = -sum_dH
     dTdW = (Q+sum_dH)/sum_FiCpi
     return dTdW, Q
@@ -133,13 +102,12 @@ def perda_de_carga(componentes, vazao_massica, vazao_massica_total, temperatura,
     # ================================
     #   PERDA DE CARGA POR ERGUN
     # ================================
-    area_secao_transversal = pi*(diametro_reator/2)**2  # m² - tubo de 2 in
-
-    densidade_particula_catalisador = 3950  # kg_cat/m³ - Salles (2013)
-    diametro_particula = 0.001  # m - GARCÍA-VARGAS et al. (2015)
+    area_secao_transversal = pi*(diametro_reator/2)**2  # m²
 
     porosidade = 0.6 # suposta - Salles (2013)
-        
+    diametro_particula = 0.001  # m - GARCÍA-VARGAS et al. (2015)
+    densidade_particula_catalisador = (0.05*8900)+(0.008*1738)+((1-0.05-0.008)*3210)  # kg_cat/m³ - Salles (2013)
+    
     # Convertendo a vazão mássica para kg/s:
     vazao_massica_kg_s = vazao_massica_total/1000
     
@@ -147,8 +115,7 @@ def perda_de_carga(componentes, vazao_massica, vazao_massica_total, temperatura,
     visc_mistura = viscosidade(componentes, vazao_massica, vazao_massica_total, temperatura)
 
     velocidade = vazao_volumetrica / area_secao_transversal # m/s
-    #print(velocidade)
-    
+    # print(velocidade)
     densidade_gas = vazao_massica_kg_s / vazao_volumetrica # kg/m³
     
     # 3. Equação de Ergun (Calcula dP/dz em Pa/m)

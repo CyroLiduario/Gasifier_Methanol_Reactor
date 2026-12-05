@@ -1,5 +1,7 @@
 from math import exp, pi
-from thermodynamic import capacidade_calorífica, viscosidade
+from legacy_codes.reformer.thermodynamic import capacidade_calorífica, viscosidade
+
+#TODO: CONFIRMAR A DENSIDADE DO CATALISADOR E POROSIDADE DO LEITO CATALÍTICO
 
 def cinetica_reformer(condicoes_iniciais, componentes, diametro_reator):
     # Baseado nos estudos de Ramos et al. (2024) e García-Vargas et al. (2015)
@@ -91,8 +93,8 @@ def balanco_energia(componentes, temperatura, vazao_molar, r_dr, r_sr, r_wgs):
     sum_FiCpi = sum(vazao_molar[k] * cp[k] for k in vazao_molar if k not in ("T", "P", "Q"))
 
     sum_dH = (r_dr*(-dH_dr))+(r_sr*(-dH_sr))+(r_wgs*(-dH_wgs))
-    #Q = 0 # modelando um processo adiabático - sem troca térmica
-    Q = -sum_dH
+    Q = 0 # modelando um processo adiabático - sem troca térmica
+    # Q = -sum_dH
     dTdW = (Q+sum_dH)/sum_FiCpi
     return dTdW, Q
 

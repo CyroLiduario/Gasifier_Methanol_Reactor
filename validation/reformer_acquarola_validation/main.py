@@ -16,7 +16,7 @@ from math import pi
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from kinetic_model import cinetica_reformer
+from validation.reformer_acquarola_validation.kinetic_model import cinetica_reformer
 
 # ==========================================
 # 1. LEITURA DOS DADOS DE SAÍDA DO GASEIFICADOR
@@ -44,8 +44,8 @@ vazoes_in = {
     "CH4": 4.30477728340565E-05,
     "N2": 3.22794803965108E-05}
 
-T_in = (810+273.15)
-P_in = 7e5
+T_in = (830+273.15)
+P_in = 42e5
 
 # ==========================================
 # 2. CARREGAMENTO DOS MATERIAIS E CONSTANTES
@@ -186,6 +186,8 @@ for i in range(len(massa_w)):
 conversao_metano = (vazoes_in["CH4"]-F_CH4_out)/vazoes_in["CH4"]
 print(f"Conversão de Metano = {conversao_metano*100} %")
 
+conversao_CO2 = (vazoes_in["CO2"]-F_CO2_out)/vazoes_in["CO2"]
+print(f"Conversão de CO2 = {conversao_CO2*100} %")
 # ==========================================
 # 7. EXPORTAÇÃO DOS RESULTADOS (JSON)
 # ==========================================
@@ -342,7 +344,7 @@ plt.ylabel('Calor [J]', fontsize=12)
 plt.title('Perfil de Calor', fontsize=14)
 plt.legend()
 plt.grid(True)
-plt.show()
+#plt.show()
 
 # ==========================
 #   TAMANHO DO REATOR
@@ -373,3 +375,4 @@ else:
     diametro_casco = diametro_reator
 
 print(f"Diâmetro do Reator = {diametro_casco:.2f} m")
+

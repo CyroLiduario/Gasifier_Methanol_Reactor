@@ -1,7 +1,7 @@
 # Reações de síntese de metanol realizadas em catalisadores de Cu/ZnO/Al3O2
 
 from math import exp, pi
-from thermodynamic import coef_fugacidade, viscosidade, SRK, capacidade_calorífica
+from legacy_codes.methanol_reactor_non_isothermic.thermodynamic import coef_fugacidade, viscosidade, SRK, capacidade_calorífica
 
 def cinetica(condicoes_iniciais, componentes):
     
