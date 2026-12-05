@@ -17,7 +17,7 @@ with open('./gasifier/materials.json', 'r') as f:
 
 # Constantes Fundamentais
 Rg = 8.314 # J/(mol.K)
-P0 = 1.0 * 101325.0 # Pressão inicial: 3 atm (Pa)
+P0 = (1.0 * 101325.0)-(1.5e3) # Pressão inicial: 3 atm (Pa)
 T0 = 300.0 # Temperatura inicial da biomassa e gás (K)
 
 # Parâmetros Estruturais e Operacionais do Reator (Modelo Cyro Industrial)
@@ -49,7 +49,7 @@ rho_char0 = 0.0 # Sem carvão no topo
 rho_M0 = rhom_s0 * YM
 
 # --- Fase Gasosa (Ar de Combustão) ---
-ER = 0.21 # Razão de equivalência
+ER = 0.32 # Razão de equivalência
 
 # A ordem do vetor é: [H2O, O2, CO, CO2, H2, CH4, N2, Tar]
 X_g0 = [0.0, 0.21, 0.0, 0.0, 0.0, 0.0, 0.79, 0.0]
@@ -296,7 +296,7 @@ plt.show()
 # 5. CÁLCULO MECÂNICO DA ESPESSURA (EXTRA CYRO)
 # ==========================================
 Pi = (P0 - 101325.0) / 101325.0 # Pressão manométrica em atm
-Pd = math.exp(0.39303 + (0.92452 * math.log(Pi)) + (0.0015655 * (math.log(Pi)**2)))
+Pd = math.exp(0.39303 + (0.92452 * math.log(abs(Pi))) + (0.0015655 * (math.log(abs(Pi))**2)))
 sigma_aco = 910.0 # Tensão admissível em bar
 ts = (1000.0 * Pd * reator_params["D"]) / ((2.0 * sigma_aco) - (1.2 * Pd))
 
@@ -324,6 +324,11 @@ for i, comp in enumerate(chaves_gases):
 Q_in = U_g0 * area_secao
 vazao_vapor_in_mol_s = float(C_g0[0] * Q_in)
 vazao_ar_in_mol_s = float((C_g0[1] + C_g0[6]) * Q_in) # Somando O2 e N2
+fracao_molar={}
+for i, comp in enumerate(chaves_gases):
+    # C_gases[i][-1] está em mol/m³. Multiplicando por m³/s temos mol/s  
+    fracao_molar[comp] = 100*vazoes_saida_mol_s[comp]/sum(vazoes_saida_mol_s.values())
+
 
 # 3. Estruturação do Dicionário de Relatório
 relatorio_integracao = {
@@ -339,12 +344,13 @@ relatorio_integracao = {
     "Saida_Gaseificador": {
         "Temperatura_K": float(Tg_vals[-1]),
         "Pressao_Pa": float(P_vals[-1]),
-        "Vazoes_Molares_mol_s": vazoes_saida_mol_s
+        "Vazoes_Molares_mol_s": vazoes_saida_mol_s,
+        "Fracoes_Molares": fracao_molar
     }
 }
 
 # 4. Salvando o arquivo JSON na raiz do projeto
-caminho_arquivo = os.path.join(os.path.dirname(__file__), 'saida_gaseificador.json')
+caminho_arquivo = os.path.join(os.path.dirname(__file__), 'saida_gaseificador1.json')
 
 with open(caminho_arquivo, 'w', encoding='utf-8') as f:
     json.dump(relatorio_integracao, f, indent=4)
