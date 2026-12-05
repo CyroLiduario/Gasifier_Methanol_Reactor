@@ -2,19 +2,11 @@ import os
 import json
 import matplotlib.pyplot as plt
 from math import pi
-from validation.methanol_reactor_validation.kinetic_model import cinetica
+from kinetic_model import cinetica
 from scipy.integrate import solve_ivp
 
 with open('./materiais.json', 'r') as materiais:
     componentes = json.load(materiais)
-
-caminho_saida_gas = os.path.join(os.path.dirname(__file__), '..', 'reformer_acquarola', 'saida_reformer.json')
-#caminho_saida_gas = os.path.join(os.path.dirname(__file__), '..', 'reformer_optimization', 'saida_reformer.json')
-
-with open(caminho_saida_gas, 'r', encoding='utf-8') as f:
-    dados_gaseificador = json.load(f)
-
-vazoes_brutas = dados_gaseificador["Saida"]["Vazoes_Molares"]
 
 # 3. Mapeamento das correntes (mol/s globais)
 vazao_molar = {
@@ -40,7 +32,7 @@ for componente in componentes:
 
 vazao_massica_total = sum(vazao_massica.values())
 
-massa_de_catalisador = (0, 0.4)
+massa_de_catalisador = (0, 0.0004)
 condicoes_iniciais = list(vazao_molar.values()) + [503, 50e5, 0]
 
 def sistema_edos(w, y, componentes):

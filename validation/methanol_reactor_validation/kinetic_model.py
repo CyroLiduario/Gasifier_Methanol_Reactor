@@ -10,7 +10,7 @@
 
 import json
 from math import exp, pi
-from validation.methanol_reactor_validation.thermodynamic import coef_fugacidade, viscosidade, SRK, capacidade_calorífica
+from thermodynamic import coef_fugacidade, viscosidade, SRK, capacidade_calorífica
 
 def cinetica(condicoes_iniciais, componentes):
     
